@@ -553,6 +553,10 @@
 
     body,button,input,select{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Display","Segoe UI",Helvetica,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif}
     body{letter-spacing:normal}
+
+    #calFrame{width:100%;height:75vh;min-height:520px;border:0;border-radius:12px;background:#fff}
+    #calId{flex:1;min-width:200px}
+    #calView a{text-decoration:none;color:var(--text)}
   </style>
 </head>
 <body>
@@ -592,7 +596,7 @@
       </div>
     </header>
 
-    <nav class="chips" style="margin-bottom:12px"><button type="button" class="chip active" data-act="tab" data-id="dash">대시보드</button><button type="button" class="chip" data-act="tab" data-id="rec">기록장</button></nav>
+    <nav class="chips" style="margin-bottom:12px"><button type="button" class="chip active" data-act="tab" data-id="dash">대시보드</button><button type="button" class="chip" data-act="tab" data-id="rec">기록장</button><button type="button" class="chip" data-act="tab" data-id="cal">캘린더</button></nav>
     <div id="dashView">
     <div class="dday-bar">
       <div class="dday-scroll" id="ddayList"></div>
@@ -683,6 +687,14 @@
 <section class="card"><div class="card-title"><span>공부 시간</span></div><div id="focusSum"></div></section>
       </div>
     </main>
+    </div>
+    <div id="calView" class="card" hidden>
+      <div class="chips" style="margin-bottom:10px">
+        <input id="calId" type="text" placeholder="내 Gmail 주소 (예: name@gmail.com)" aria-label="캘린더 ID" />
+        <button type="button" class="btn-sm" id="calSave">연결</button>
+        <a class="btn-sm" href="https://calendar.google.com/calendar/r/month" target="_blank" rel="noopener">구글 캘린더 열기 ↗</a>
+      </div>
+      <iframe id="calFrame" title="구글 캘린더" hidden></iframe>
     </div>
     <div id="recView" class="rec" hidden>
 <section class="card"><div class="card-title"><span>자격증</span><button type="button" class="btn-sm" data-act="rec" data-id="cert">+ 추가</button></div><div class="stack" id="certList"></div></section>
@@ -1287,9 +1299,26 @@
       if (act === "tab") {
         $("dashView").hidden = id !== "dash";
         $("recView").hidden = id !== "rec";
+        $("calView").hidden = id !== "cal";
+        if (id === "cal" && !$("calFrame").src) showCalendar();
         document.querySelectorAll("[data-act=tab]").forEach(b => b.classList.toggle("active", b === el));
       }
       renderAll();
+    });
+
+    const CAL = "dash_final_cal_v1";
+    function showCalendar() {
+      const id = localStorage.getItem(CAL);
+      if (!id) return;
+      $("calId").value = id;
+      $("calFrame").src = "https://calendar.google.com/calendar/embed?mode=MONTH&hl=ko&wkst=1&ctz=Asia%2FSeoul&src=" + encodeURIComponent(id);
+      $("calFrame").hidden = false;
+    }
+    $("calSave").addEventListener("click", () => {
+      const id = $("calId").value.trim();
+      if (!id) return showToast("Gmail 주소를 입력해 주세요");
+      localStorage.setItem(CAL, id);
+      showCalendar();
     });
 
     function finishTimer() {
